@@ -5,15 +5,19 @@ Steps (each one is logged):
   2. geocode     (tool) city -> coordinates
   3. weather  }  (tools, run in parallel: independent of each other)
      places   }
-  4. itinerary   (LLM)  assign retrieved places to days, respecting weather
-  5. check       (code) verify the outcome rules
-  6. output
+  4. mode        (code) normal, or sparse if too few usable places to fill the days
+  5. itinerary   (LLM)  assign retrieved places to days, respecting weather;
+                        in sparse mode, two options (relaxed / ideal day) in one call
+  6. check       (code) verify the outcome rules for every option
+  7. output      places to visit, time required, then the option(s)
 """
+import math
+import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 
 from . import tools
-from .checker import MAX_KM, RAIN_LIMIT, check
+from .checker import MAX_KM, RAIN_LIMIT, check, check_compact
 from .logger import RunLogger
 
 PLAN_SYSTEM = (
@@ -34,8 +38,138 @@ ITINERARY_SYSTEM = (
     '"notes": "anything the traveller should know"}'
 )
 
+SPARSE_SYSTEM = (
+    "You build city itineraries from a short list of real places: there are too few to fill "
+    "every day at a normal pace. Make TWO options from the same places. Rules for both:\n"
+    "1. Use ONLY place_ids from the provided list. Never invent places.\n"
+    f"2. Places marked outdoor=yes may only go on days whose rain chance is below {RAIN_LIMIT}%.\n"
+    f"3. All stops on the same day must be within {MAX_KM:.0f} km of each other.\n"
+    "4. Never use the same place twice within an option.\n"
+    "Option \"relaxed\": one entry per date given, spreading the places so the trip is unhurried; "
+    "1-2 stops on a day is fine.\n"
+    "Option \"compact\": an ideal short trip that uses EVERY place, on as few days as possible, "
+    "using only dates from the given list (pick the best-weather ones), in calendar order.\n"
+    "Reply as JSON: "
+    '{"relaxed": {"days": [{"date": "YYYY-MM-DD", "stops": [{"place_id": "node/123", "reason": "short"}]}]}, '
+    '"compact": {"days": [...same shape...]}, "notes": "anything the traveller should know"}'
+)
+
 MAX_PLACES_PER_CATEGORY_FOR_LLM = 15
 FALLBACK_CATEGORIES = ["attraction", "museum", "park"]
+
+# Phase 2 feature: sparse-data mode. Batch 1's Leh run found 3 places for a
+# 2-day trip, and the single-plan prompt produced an empty day 2. With fewer
+# usable places than MIN_STOPS_PER_DAY per day we offer two options instead.
+MIN_STOPS_PER_DAY = 3
+# Rough visit time per category in hours, plus travel between stops. Used for
+# the "time required" estimate, computed in code so it can be checked.
+VISIT_HOURS = {"museum": 2.0, "art": 1.5, "history": 1.5, "religious": 1.0, "park": 1.0,
+               "nature": 2.0, "viewpoint": 0.5, "attraction": 1.0, "food": 1.0,
+               "market": 1.0, "shopping": 1.5, "zoo": 2.5}
+TRAVEL_HOURS_BETWEEN_STOPS = 0.5
+DAY_HOURS = 8.0
+
+
+def visit_hours(place):
+    return VISIT_HOURS.get(place["category"], 1.0)
+
+
+def hours_for(places):
+    """Visiting time for a set of stops, plus travel between consecutive ones."""
+    if not places:
+        return 0.0
+    return sum(visit_hours(p) for p in places) + TRAVEL_HOURS_BETWEEN_STOPS * (len(places) - 1)
+
+
+def usable_places(places, weather_by_date, dates):
+    """Places that can go on at least one requested day: indoor ones always,
+    outdoor ones only if some day is dry enough. Returns (usable, skipped)."""
+    dry = any((weather_by_date.get(d, {}).get("rain_prob") is not None
+               and weather_by_date[d]["rain_prob"] < RAIN_LIMIT) for d in dates)
+    usable = [p for p in places if not p["outdoor"] or dry]
+    skipped = [p for p in places if p["outdoor"] and not dry]
+    return usable, skipped
+
+# find_places retry plan: (endpoint index, seconds to wait before the attempt).
+# Rotating servers matters more than waiting: the batch logs show the main
+# server refusing instantly (502 in ~180 ms) for minutes at a time.
+PLACES_ATTEMPTS = [(0, 0), (1, 2), (0, 10), (2, 0)]
+# Successful queries in batch 1 took 61-113 s, so one attempt gets up to 150 s
+# (a first version used 100 s and cut off slow-but-working queries: Istanbul
+# run 20261202-122657). The deadline caps the whole retry loop: each attempt
+# only gets the time left, and none starts with less than PLACES_MIN_ATTEMPT_S.
+PLACES_TIMEOUT_S = 150
+PLACES_DEADLINE_S = 330
+PLACES_MIN_ATTEMPT_S = 30
+
+
+class RetrievalError(RuntimeError):
+    pass
+
+
+def _find_places_with_retry(log, lat, lon, categories):
+    start = time.monotonic()
+    errors = []
+    for n, (ep_idx, wait) in enumerate(PLACES_ATTEMPTS, 1):
+        left = PLACES_DEADLINE_S - (time.monotonic() - start) - wait
+        if left < PLACES_MIN_ATTEMPT_S:
+            log.log("decision", what="find_places retry", chosen="give up",
+                    why=f"only {max(left, 0):.0f}s left of the {PLACES_DEADLINE_S}s budget", alternatives=0)
+            break
+        endpoint = tools.OVERPASS_ENDPOINTS[ep_idx]
+        if wait:
+            time.sleep(wait)
+        try:
+            return log.tool("find_places", tools.find_places, lat=lat, lon=lon,
+                            categories=categories, endpoint=endpoint,
+                            timeout=round(min(PLACES_TIMEOUT_S, left)))
+        except Exception as exc:
+            if not tools.is_retryable(exc):
+                raise
+            errors.append(f"attempt {n} ({endpoint.split('/')[2]}): {type(exc).__name__}: {exc}"[:200])
+            log.log("decision", what="find_places retry",
+                    chosen="try again" if n < len(PLACES_ATTEMPTS) else "give up",
+                    why=f"retryable error: {type(exc).__name__}", alternatives=0)
+    raise RetrievalError("places service unavailable after "
+                         f"{len(errors)} attempts: " + " | ".join(errors))
+
+
+# Open-Meteo answers in under 1 s when healthy. Batch 2's Cherrapunji run
+# (20261202-130702) crashed on a single 503 because this call had no retry.
+WEATHER_WAITS = [0, 2, 5]
+
+
+def _get_weather_with_retry(log, lat, lon, start_date, end_date):
+    errors = []
+    for n, wait in enumerate(WEATHER_WAITS, 1):
+        if wait:
+            time.sleep(wait)
+        try:
+            return log.tool("get_weather", tools.get_weather, lat=lat, lon=lon,
+                            start_date=start_date, end_date=end_date)
+        except Exception as exc:
+            if not tools.is_retryable(exc):
+                raise
+            errors.append(f"attempt {n}: {type(exc).__name__}: {exc}"[:200])
+            log.log("decision", what="get_weather retry",
+                    chosen="try again" if n < len(WEATHER_WAITS) else "give up",
+                    why=f"retryable error: {type(exc).__name__}", alternatives=0)
+    raise RetrievalError("weather service unavailable after "
+                         f"{len(errors)} attempts: " + " | ".join(errors))
+
+
+def _country(c):
+    return c["display_name"].rsplit(",", 1)[-1].strip()
+
+
+def other_matches(candidates):
+    """Cities or towns with the same name in another country than the chosen one.
+    Batch 2: 'Cairo' resolved to Cairo, Illinois, and the run still passed every
+    check, because the checker can only test the plan against the place chosen."""
+    top = candidates[0]
+    return [c["display_name"] for c in candidates[1:]
+            if _country(c) != _country(top)
+            and (c.get("type") in ("city", "town") or c.get("class") == "boundary")]
 
 
 def _dates(start, days):
@@ -93,17 +227,22 @@ def _run(request, llm, log):
     if not candidates:
         return {"status": "failed", "reason": f"could not find a place called {city!r}"}
     loc = candidates[0]
+    also = other_matches(candidates)
     log.log("decision", what="location", chosen=loc["display_name"],
-            why="highest-ranked Nominatim result", alternatives=len(candidates) - 1)
+            why="highest-ranked Nominatim result"
+                + (f"; other countries also have a place with this name: {also}" if also else ""),
+            alternatives=len(candidates) - 1)
 
     # 3. Weather and places in parallel
     with ThreadPoolExecutor(max_workers=2) as pool:
-        f_weather = pool.submit(log.tool, "get_weather", tools.get_weather,
-                                lat=loc["lat"], lon=loc["lon"], start_date=dates[0], end_date=dates[-1])
-        f_places = pool.submit(log.tool, "find_places", tools.find_places,
-                               lat=loc["lat"], lon=loc["lon"], categories=categories)
-        weather = f_weather.result()
-        places = f_places.result()
+        f_weather = pool.submit(_get_weather_with_retry, log, loc["lat"], loc["lon"],
+                                dates[0], dates[-1])
+        f_places = pool.submit(_find_places_with_retry, log, loc["lat"], loc["lon"], categories)
+        try:
+            weather = f_weather.result()
+            places = f_places.result()
+        except RetrievalError as exc:
+            return {"status": "failed", "reason": str(exc), "location": loc["display_name"]}
 
     if not places:
         return {"status": "failed", "reason": "no places found for those interests",
@@ -112,42 +251,91 @@ def _run(request, llm, log):
     places_by_id = {p["id"]: p for p in places}
     weather_by_date = {w["date"]: w for w in weather}
 
-    # 4. Build itinerary
+    # 4. Decide the mode: normal, or sparse (too few places to fill the days)
+    usable, skipped = usable_places(places, weather_by_date, dates)
+    if not usable:
+        return {"status": "failed", "location": loc["display_name"],
+                "reason": "every place found is outdoors and it is rainy on all requested days"}
+    needed = days * MIN_STOPS_PER_DAY
+    sparse = len(usable) < needed
+    log.log("decision", what="plan mode", chosen="sparse: two options" if sparse else "normal: one plan",
+            why=f"{len(usable)} usable places for {days} day(s); a normal plan needs {needed}"
+                + (f"; {len(skipped)} outdoor places skipped (rain on every day)" if skipped else ""),
+            alternatives=1)
+
+    # 5. Build the itinerary (one model call in either mode)
     weather_lines = [f'{w["date"]}: rain chance {w["rain_prob"]}%, {w["tmin_c"]}-{w["tmax_c"]} C'
                      for w in weather]
     prompt = (f"City: {loc['display_name']}\nInterests: {', '.join(interests)}\n"
               f"Dates: {', '.join(dates)}\n\nForecast:\n" + "\n".join(weather_lines) +
               "\n\nPlaces (place_id | name | category | outdoor | lat,lon):\n" +
-              "\n".join(_places_for_prompt(places)))
-    plan_out = log.llm("itinerary", llm, ITINERARY_SYSTEM, prompt)
-    itin_days = plan_out.get("days", [])
+              "\n".join(_places_for_prompt(usable)))
+    if sparse:
+        out = log.llm("itinerary_sparse", llm, SPARSE_SYSTEM, prompt)
+        options = [
+            {"key": "relaxed", "title": f"Relaxed: {len(usable)} places spread over {days} day(s)",
+             "days": (out.get("relaxed") or {}).get("days", [])},
+            {"key": "compact", "title": "Ideal day(s): every place, as few days as possible",
+             "days": (out.get("compact") or {}).get("days", [])},
+        ]
+    else:
+        out = log.llm("itinerary", llm, ITINERARY_SYSTEM, prompt)
+        options = [{"key": "plan", "title": "Day-by-day plan", "days": out.get("days", [])}]
 
-    # 5. Check
-    violations = check(itin_days, places_by_id, weather_by_date, dates)
+    # 6. Check every option in code
+    violations = []
+    for opt in options:
+        if opt["key"] == "compact":
+            v = check_compact(opt["days"], places_by_id, weather_by_date, dates,
+                              [p["id"] for p in usable])
+        else:
+            # A relaxed plan may leave a day free only if there are fewer places than days.
+            v = check(opt["days"], places_by_id, weather_by_date, dates,
+                      allow_empty_days=sparse and len(usable) < days)
+        opt["violations"] = v
+        violations += [f"[{opt['key']}] {x}" for x in v] if sparse else v
     log.log("check", passed=not violations, violations=violations)
 
-    # 6. Output, with evidence for every stop
-    out_days = []
-    for d in itin_days:
-        w = weather_by_date.get(d.get("date"), {})
-        stops = []
-        for s in d.get("stops", []):
-            p = places_by_id.get(s.get("place_id"))
-            stops.append({
-                "place_id": s.get("place_id"),
-                "name": p["name"] if p else "(unknown place)",
-                "category": p["category"] if p else None,
-                "outdoor": p["outdoor"] if p else None,
-                "osm_url": f'https://www.openstreetmap.org/{s.get("place_id")}' if p else None,
-                "reason": s.get("reason"),
-            })
-        out_days.append({"date": d.get("date"), "rain_prob": w.get("rain_prob"),
-                         "temp_c": [w.get("tmin_c"), w.get("tmax_c")], "stops": stops})
-
+    # 7. Output: places to visit, time required, then the option(s)
+    for opt in options:
+        opt["days"] = [_day_out(d, places_by_id, weather_by_date) for d in opt["days"]]
+    shown = usable if sparse else [places_by_id[s["place_id"]] for d in options[0]["days"]
+                                   for s in d["stops"] if s["place_id"] in places_by_id]
+    total = hours_for(shown)
     return {
         "status": "ok" if not violations else "violations",
         "location": loc["display_name"],
-        "days": out_days,
-        "notes": plan_out.get("notes"),
+        "other_matches": also,
+        "mode": "sparse" if sparse else "normal",
+        "places": [{"place_id": p["id"], "name": p["name"], "category": p["category"],
+                    "outdoor": p["outdoor"], "visit_hours": visit_hours(p),
+                    "osm_url": f'https://www.openstreetmap.org/{p["id"]}'} for p in shown],
+        "time_required": {"hours": total, "days": max(1, math.ceil(total / DAY_HOURS)),
+                          "requested_days": days, "day_hours": DAY_HOURS},
+        "options": options,
+        "days": options[0]["days"],  # kept for callers that read a single plan
+        "skipped": [p["name"] for p in skipped],
+        "notes": out.get("notes"),
         "violations": violations,
     }
+
+
+def _day_out(d, places_by_id, weather_by_date):
+    """One day of an option, with evidence for every stop and estimated hours."""
+    w = weather_by_date.get(d.get("date"), {})
+    stops, known = [], []
+    for s in d.get("stops") or []:
+        p = places_by_id.get(s.get("place_id"))
+        if p:
+            known.append(p)
+        stops.append({
+            "place_id": s.get("place_id"),
+            "name": p["name"] if p else "(unknown place)",
+            "category": p["category"] if p else None,
+            "outdoor": p["outdoor"] if p else None,
+            "osm_url": f'https://www.openstreetmap.org/{s.get("place_id")}' if p else None,
+            "reason": s.get("reason"),
+        })
+    return {"date": d.get("date"), "rain_prob": w.get("rain_prob"),
+            "temp_c": [w.get("tmin_c"), w.get("tmax_c")], "stops": stops,
+            "hours": hours_for(known)}

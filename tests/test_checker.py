@@ -44,3 +44,29 @@ def test_far_apart_stops_are_flagged():
 def test_missing_day_is_flagged():
     v = check([day("2026-12-02", "node/2")], PLACES, DRY, ["2026-12-02", "2026-12-03"])
     assert any("requested" in x for x in v)
+
+
+# --- Phase 2: the "ideal day(s)" option for sparse data -----------------------
+from itinerary.checker import check_compact
+
+BOTH = ["2026-12-02", "2026-12-03"]
+
+
+def test_compact_on_a_subset_of_dates_passes():
+    assert check_compact([day("2026-12-02", "node/1", "node/2")], PLACES, DRY, BOTH, ["node/1", "node/2"]) == []
+
+
+def test_compact_must_use_every_place():
+    v = check_compact([day("2026-12-02", "node/2")], PLACES, DRY, BOTH, ["node/1", "node/2"])
+    assert any("left out: Fort" in x for x in v)
+
+
+def test_compact_dates_must_be_requested():
+    v = check_compact([day("2026-12-09", "node/2")], PLACES, DRY, BOTH, ["node/2"])
+    assert any("not all among requested" in x for x in v)
+
+
+def test_empty_day_allowed_only_when_asked():
+    days = [day("2026-12-02", "node/2"), day("2026-12-03")]
+    assert any("no stops" in x for x in check(days, PLACES, DRY, BOTH))
+    assert check(days, PLACES, DRY, BOTH, allow_empty_days=True) == []

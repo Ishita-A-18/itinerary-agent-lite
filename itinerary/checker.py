@@ -3,6 +3,10 @@
 Outcome: every stop is a real OpenStreetMap place we retrieved, outdoor stops
 only fall on days with rain chance below RAIN_LIMIT, each day's stops are at
 most MAX_KM apart, no place repeats, and there is one entry per requested date.
+
+Phase 2: when data is sparse the agent offers two options, and both are
+checked: "relaxed" with check(..., allow_empty_days=...) and "compact"
+(the ideal day or days) with check_compact.
 """
 from itertools import combinations
 
@@ -13,7 +17,7 @@ MAX_KM = 15.0
 
 
 def check(days, places_by_id, weather_by_date, expected_dates,
-          rain_limit=RAIN_LIMIT, max_km=MAX_KM):
+          rain_limit=RAIN_LIMIT, max_km=MAX_KM, allow_empty_days=False):
     violations = []
 
     got_dates = [d.get("date") for d in days]
@@ -24,7 +28,7 @@ def check(days, places_by_id, weather_by_date, expected_dates,
     for day in days:
         date = day.get("date")
         stops = day.get("stops") or []
-        if not stops:
+        if not stops and not allow_empty_days:
             violations.append(f"{date}: no stops")
         coords = []
         for stop in stops:
@@ -47,4 +51,24 @@ def check(days, places_by_id, weather_by_date, expected_dates,
             km = distance_km(a1, o1, a2, o2)
             if km > max_km:
                 violations.append(f"{date}: {n1} and {n2} are {km:.1f} km apart (> {max_km})")
+    return violations
+
+
+def check_compact(days, places_by_id, weather_by_date, requested_dates, required_ids, **kw):
+    """The 'ideal day(s)' option for sparse data: every usable place, on as few
+    days as needed. Its dates must be requested dates, in calendar order, and
+    every day must have stops; the usual place/weather/distance rules apply."""
+    got = [d.get("date") for d in days]
+    violations = []
+    if not got:
+        violations.append("no days planned")
+    if any(d not in requested_dates for d in got):
+        violations.append(f"dates {got} are not all among requested {list(requested_dates)}")
+    elif got != sorted(set(got)):
+        violations.append(f"dates {got} are not unique and in order")
+    violations += check(days, places_by_id, weather_by_date, got, **kw)
+    used = {s.get("place_id") for d in days for s in d.get("stops") or []}
+    missing = [places_by_id[p]["name"] for p in required_ids if p not in used]
+    if missing:
+        violations.append(f"places left out: {', '.join(missing)}")
     return violations

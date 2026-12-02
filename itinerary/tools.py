@@ -125,10 +125,29 @@ def classify(tags, requested):
     return None
 
 
-def find_places(lat, lon, categories, radius_m=8000, per_category=25):
+# Public Overpass servers, tried in this order. The main one often answers
+# 502/504 under load; the agent rotates to the next one (see agent.py).
+OVERPASS_ENDPOINTS = [
+    "https://overpass-api.de/api/interpreter",
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+    "https://overpass.kumi.systems/api/interpreter",
+]
+RETRYABLE_STATUS = {429, 502, 503, 504}
+
+
+def is_retryable(exc):
+    """Server busy or unreachable: worth trying again. A 400 (bad query) is not."""
+    if isinstance(exc, (requests.ConnectionError, requests.Timeout)):
+        return True
+    if isinstance(exc, requests.HTTPError) and exc.response is not None:
+        return exc.response.status_code in RETRYABLE_STATUS
+    return False
+
+
+def find_places(lat, lon, categories, endpoint=OVERPASS_ENDPOINTS[0],
+                radius_m=8000, per_category=25, timeout=150):
     query = build_overpass_query(lat, lon, categories, radius_m, per_category)
-    resp = _session.post("https://overpass-api.de/api/interpreter",
-                         data={"data": query}, timeout=150)
+    resp = _session.post(endpoint, data={"data": query}, timeout=timeout)
     resp.raise_for_status()
     places = []
     for el in resp.json().get("elements", []):

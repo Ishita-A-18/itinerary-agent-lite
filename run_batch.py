@@ -4,10 +4,13 @@
     python run_batch.py --limit 3       # first 3 only
 
 Runs are sequential on purpose: Nominatim allows 1 request/second and Overpass
-allows only a couple of concurrent queries per client, and the Gemini free tier
-has a per-minute request limit. Parallel runs would mostly produce 429 errors.
+allows only a couple of concurrent queries per client. Parallel runs would
+mostly produce 429/502 errors. The Gemini free tier also caps requests per day
+(20 for gemini-2.5-flash; each run makes 2), so the batch stops as soon as the
+model reports that daily quota is used up.
 """
 import argparse
+import sys
 import csv
 import json
 import os
@@ -20,6 +23,7 @@ from itinerary.llm import GeminiClient
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # non-Latin place names on Windows consoles
     load_dotenv()
     p = argparse.ArgumentParser()
     p.add_argument("--inputs", default="tests/inputs.jsonl")
@@ -58,6 +62,10 @@ def main():
                 "log_path": r["log_path"],
             })
             f.flush()
+            if "QuotaExhausted" in (r.get("error") or ""):
+                print(f"\nStopping: model quota is used up ({r['error'][:200]}).\n"
+                      f"Remaining {len(cases) - n} inputs were not run.")
+                break
             time.sleep(args.pause)
     print(f"\nResults: {out_path}")
 

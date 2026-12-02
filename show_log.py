@@ -5,6 +5,7 @@
     python show_log.py --latest --full           # include prompts and full outputs
 """
 import argparse
+import sys
 import glob
 import json
 import os
@@ -16,6 +17,7 @@ def short(value, n=300):
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # non-Latin place names on Windows consoles
     p = argparse.ArgumentParser()
     p.add_argument("path", nargs="?")
     p.add_argument("--latest", action="store_true")
