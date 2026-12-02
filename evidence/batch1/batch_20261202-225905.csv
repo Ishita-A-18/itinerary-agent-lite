@@ -1,0 +1,23 @@
+n,city,days,interests,start,status,location,n_violations,violations,tokens,seconds,log_path
+1,Jaipur,2,history|food,2026-12-03,ok,"Jaipur, Jaipur Municipal Corporation, Jaipur Tehsil, Jaipur, Rajasthan, 302001, India",0,,2148,101.0,logs\run_20261202-225905-59a435.jsonl
+2,Paris,3,museums|art,2026-12-03,crashed,,0,HTTPError: 429 Client Error: Too Many Requests for url: https://overpass-api.de/api/interpreter,139,49.8,logs\run_20261202-230050-0ba386.jsonl
+3,Delhi,1,history,2026-12-03,crashed,,0,HTTPError: 502 Server Error: Bad Gateway for url: https://overpass-api.de/api/interpreter,152,2.5,logs\run_20261202-230144-0b2c64.jsonl
+4,Hampi,2,ruins|nature,2026-12-03,crashed,,0,HTTPError: 429 Client Error: Too Many Requests for url: https://overpass-api.de/api/interpreter,164,46.3,logs\run_20261202-230150-8606dd.jsonl
+5,Hyderabad,2,history|food,2026-12-03,crashed,,0,"ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",155,23.1,logs\run_20261202-230241-12235f.jsonl
+6,Springfield,1,parks,2026-12-03,violations,"Springfield, Sangamon County, Illinois, United States",1,dates [] != requested ['2026-12-03'],1210,139.1,logs\run_20261202-230308-ea9d97.jsonl
+7,Cherrapunji,2,waterfalls|viewpoints,2026-12-03,crashed,,0,HTTPError: 502 Server Error: Bad Gateway for url: https://overpass-api.de/api/interpreter,149,1.9,logs\run_20261202-230531-da908c.jsonl
+8,Mumbai,2,street food|shopping,2026-12-03,crashed,,0,HTTPError: 502 Server Error: Bad Gateway for url: https://overpass-api.de/api/interpreter,156,1.8,logs\run_20261202-230537-3c3bef.jsonl
+9,Bangalor,1,parks|cafes,2026-12-03,crashed,,0,HTTPError: 502 Server Error: Bad Gateway for url: https://overpass-api.de/api/interpreter,139,1.5,logs\run_20261202-230543-c6e1df.jsonl
+10,Tokyo,3,museums|food|temples,2026-12-03,ok,"東京都, 日本",0,,2942,100.2,logs\run_20261202-230548-ace73e.jsonl
+11,London,2,museums|parks,2026-12-03,ok,"Greater London, England, United Kingdom",0,,2028,81.1,logs\run_20261202-230732-18471a.jsonl
+12,Rishikesh,2,nature|spiritual,2026-12-03,crashed,,0,HTTPError: 429 Client Error: Too Many Requests for url: https://overpass-api.de/api/interpreter,164,50.4,logs\run_20261202-230857-dfc234.jsonl
+13,Leh,2,viewpoints|monasteries,2026-12-03,crashed,,0,HTTPError: 502 Server Error: Bad Gateway for url: https://overpass-api.de/api/interpreter,147,1.4,logs\run_20261202-230952-889a09.jsonl
+14,Kyoto,2,temples|gardens,2026-12-03,ok,"京都市, 京都府, 日本",0,,3489,120.3,logs\run_20261202-230957-74f0f9.jsonl
+15,New York,3,art|food|parks,2026-12-03,crashed,,0,HTTPError: 502 Server Error: Bad Gateway for url: https://overpass-api.de/api/interpreter,150,1.5,logs\run_20261202-231202-60acf2.jsonl
+16,Reykjavik,2,nature|viewpoints,2026-12-03,crashed,,0,HTTPError: 504 Server Error: Gateway Timeout for url: https://overpass-api.de/api/interpreter,146,45.9,logs\run_20261202-231207-64a82f.jsonl
+17,Varanasi,1,temples|ghats,2026-12-03,ok,"Varanasi, Sadar, Varanasi, Uttar Pradesh, 221001, India",0,,2097,80.3,logs\run_20261202-231257-d42c69.jsonl
+18,Goa,2,beaches|food,2026-12-03,crashed,,0,HTTPError: 502 Server Error: Bad Gateway for url: https://overpass-api.de/api/interpreter,155,1.5,logs\run_20261202-231421-f7fddc.jsonl
+19,Shillong,1,skateboarding,2026-12-03,ok,"Shillong, East Khasi Hills, Meghalaya, 793001, India",0,,1109,92.6,logs\run_20261202-231427-481ae0.jsonl
+20,Udaipur,2,palaces|lakes,2026-12-03,crashed,,0,HTTPError: 429 Client Error: Too Many Requests for url: https://overpass-api.de/api/interpreter,144,52.9,logs\run_20261202-231603-519059.jsonl
+21,Cairo,2,ancient history|museums,2026-12-03,violations,"Cairo, Alexander County, Illinois, 62914, United States",4,2026-12-04: outdoor stop Dr. Martin Luther King Jr. Memorial with rain chance 93% || 2026-12-04: outdoor stop Caboose with rain chance 93% || 2026-12-04: outdoor stop Magnolia Manor with rain chance 93% || 2026-12-04: outdoor stop Desert Storm Memorial with rain chance 93%,1075,88.7,logs\run_20261202-231700-b86d5d.jsonl
+22,Singapore,1,nature|food,2026-12-03,ok,Singapore,0,,2491,91.6,logs\run_20261202-231833-0d4cf8.jsonl

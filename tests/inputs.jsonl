@@ -1,0 +1,22 @@
+{"city": "Jaipur", "days": 2, "interests": ["history", "food"], "note": "big Indian city, clear case"}
+{"city": "Paris", "days": 3, "interests": ["museums", "art"], "note": "dense data, many candidates"}
+{"city": "Delhi", "days": 1, "interests": ["history"], "note": "large sprawling city, distance rule"}
+{"city": "Hampi", "days": 2, "interests": ["ruins", "nature"], "note": "small town, sparse data"}
+{"city": "Hyderabad", "days": 2, "interests": ["history", "food"], "note": "ambiguous: India vs Pakistan"}
+{"city": "Springfield", "days": 1, "interests": ["parks"], "note": "very ambiguous name"}
+{"city": "Cherrapunji", "days": 2, "interests": ["waterfalls", "viewpoints"], "note": "rainy place, outdoor-only interests"}
+{"city": "Mumbai", "days": 2, "interests": ["street food", "shopping"], "note": "food + indoor"}
+{"city": "Bangalor", "days": 1, "interests": ["parks", "cafes"], "note": "typo in city"}
+{"city": "Tokyo", "days": 3, "interests": ["museums", "food", "temples"], "note": "non-Latin names"}
+{"city": "London", "days": 2, "interests": ["museums", "parks"], "note": "often rainy"}
+{"city": "Rishikesh", "days": 2, "interests": ["nature", "spiritual"], "note": "small, religious places"}
+{"city": "Leh", "days": 2, "interests": ["viewpoints", "monasteries"], "note": "remote, sparse"}
+{"city": "Kyoto", "days": 2, "interests": ["temples", "gardens"], "note": "rich data"}
+{"city": "New York", "days": 3, "interests": ["art", "food", "parks"], "note": "multi-word name"}
+{"city": "Reykjavik", "days": 2, "interests": ["nature", "viewpoints"], "note": "cold, weather-heavy"}
+{"city": "Varanasi", "days": 1, "interests": ["temples", "ghats"], "note": "domain-specific interest (ghats)"}
+{"city": "Goa", "days": 2, "interests": ["beaches", "food"], "note": "state, not a city"}
+{"city": "Shillong", "days": 1, "interests": ["skateboarding"], "note": "interest with no category"}
+{"city": "Udaipur", "days": 2, "interests": ["palaces", "lakes"], "note": "lakes not a category"}
+{"city": "Cairo", "days": 2, "interests": ["ancient history", "museums"], "note": "Arabic names"}
+{"city": "Singapore", "days": 1, "interests": ["nature", "food"], "note": "city-state"}
