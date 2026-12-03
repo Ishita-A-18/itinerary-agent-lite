@@ -1,0 +1,13 @@
+n,city,days,interests,start,status,location,n_violations,violations,places,tokens,seconds,log_path
+1,Jaipur,2,history|food,2026-12-04,ok,"Jaipur, Jaipur Municipal Corporation, Jaipur Tehsil, Jaipur, Rajasthan, 302001, India",0,,live,2703,173.5,logs\run_20261203-105335-0d9e1c.jsonl
+2,Paris,3,museums|art,2026-12-04,ok,"Paris, Île-de-France, France métropolitaine, France",0,,live,2271,141.7,logs\run_20261203-105632-37617c.jsonl
+3,Delhi,1,history,2026-12-04,ok,"Delhi, India",0,,live,2516,148.8,logs\run_20261203-105858-3891b7.jsonl
+4,Hampi,2,ruins|nature,2026-12-04,ok,"Hampi, Hosapete taluk, Vijayanagara, Karnataka, 583239, India",0,,live,1634,131.0,logs\run_20261203-110131-911309.jsonl
+5,Hyderabad,2,history|food,2026-12-04,ok,"Hyderabad, Bahadurpura mandal, Hyderabad, Telangana, India",0,,live,2909,160.7,logs\run_20261203-110346-22c54f.jsonl
+6,Springfield,1,parks,2026-12-04,failed,"Springfield, Sangamon County, Illinois, United States",0,"places service unavailable after 4 attempts: attempt 1 (overpass-api.de): ConnectTimeout: HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpreter (Caused by ConnectTimeoutError(<HTTPSConnection(host | attempt 2 (maps.mail.ru): OverpassRuntimeError: runtime error: Query timed out in ""query"" at line 1 after 91 seconds. | attempt 3 (overpass-api.de): ConnectTimeout: HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpreter (Caused by ConnectTimeoutError(<HTTPSConnection(host | attempt 4 (overpass.kumi.systems): ReadTimeout: HTTPSConnectionPool(host='overpass.kumi.systems', port=443): Read timed out. (read timeout=48)",,137,477.7,logs\run_20261203-110630-38320a.jsonl
+7,Cherrapunji,2,waterfalls|viewpoints,2026-12-04,ok,"Sohra (Cherrapunji), Shella Bholaganj, East Khasi Hills, Meghalaya, 793108, India",0,,live,2141,191.4,logs\run_20261203-111432-257c1b.jsonl
+8,Mumbai,2,street food|shopping,2026-12-04,ok,"Mumbai, Mumbai Suburban District, Maharashtra, India",0,,live,2690,181.3,logs\run_20261203-111747-0ae316.jsonl
+9,Bangalor,1,parks|cafes,2026-12-04,ok,"Bengaluru, Bangalore North, Bengaluru Urban, Karnataka, India",0,,live,1841,141.4,logs\run_20261203-112053-dcb94b.jsonl
+10,Tokyo,3,museums|food|temples,2026-12-04,ok,"東京都, 日本",0,,live,2943,166.8,logs\run_20261203-112318-342125.jsonl
+11,London,2,museums|parks,2026-12-04,ok,"Greater London, England, United Kingdom",0,,live,2567,138.9,logs\run_20261203-112609-fb11a4.jsonl
+12,Rishikesh,2,nature|spiritual,2026-12-04,violations,"Rishikesh, Dehradun, Uttarakhand, 249201, India",1,[relaxed] 2026-12-05: yash’s farm and Rajaji National Park/Tiger Reserve are 24.3 km apart (> 15.0),saved 2026-12-02,1972,335.6,logs\run_20261203-112832-2404ea.jsonl

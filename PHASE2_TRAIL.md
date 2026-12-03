@@ -1,11 +1,14 @@
 # Phase 2 trail: from the Phase 1 logs to the fixes
 
-Both batches ran the 22 inputs in `tests/inputs.jsonl` on `gemini-3.5-flash-lite`, on the night of 2026-12-02.
+Every batch ran the 22 inputs in `tests/inputs.jsonl` on `gemini-3.5-flash-lite`.
 
-| Batch | Code | Evidence | ok | violations | failed | crashed |
+| | Code | Evidence | ok | violations | failed | crashed |
 |---|---|---|---|---|---|---|
-| 1 | Phase 1 (tag `phase1`) | [evidence/batch1/](evidence/batch1/) ([CSV](evidence/batch1/batch_20261202-225905.csv)) | 7 | 2 | 0 | 13 |
-| 2 | Phase 2 | [evidence/batch2/](evidence/batch2/) ([CSV](evidence/batch2/batch_20261202-225947.csv)) | 16 | 1 | 5 | 0 |
+| **Phase 1** | tag `phase1` | [evidence/batch1/](evidence/batch1/) ([CSV](evidence/batch1/batch_20261202-225905.csv)) | 7 | 2 | 0 | 13 |
+| First Phase 2 test run | retry + sparse mode | [evidence/batch2/](evidence/batch2/) ([CSV](evidence/batch2/batch_20261202-225947.csv)) | 16 | 1 | 5 | 0 |
+| **Phase 2, final** | this commit | [evidence/phase2/](evidence/phase2/) | [P2] | [P2] | [P2] | [P2] |
+
+The sections below were written from the first Phase 2 test run. [Development runs: what they revealed](#development-runs-what-they-revealed) covers the later changes, which came from the development runs in [evidence/dev/](evidence/dev/).
 
 **Caveat: overlap.** Batch 2 started while batch 1 was still running (batch 1: 22:59–23:19; batch 2: 22:59–23:47). For about 20 minutes both were querying Overpass. Batch 1's four Overpass 429s (Too Many Requests), and batch 2's failures for Hampi, Springfield and Mumbai, fall in that window and may be partly caused by the overlap. Goa's failure (23:37) does not.
 
@@ -100,7 +103,23 @@ CHECK passed=False   dates [] != requested ['2026-12-03']
 - **UTF-8 output**, so non-Latin names (Tokyo, Kyoto) print on Windows consoles.
 - **Plain-English output.** Failures print why and what to try next; the raw error stays in the log.
 
+## Development runs: what they revealed
+
+Each change below came from a development run in [evidence/dev/](evidence/dev/). The final batch is in [evidence/phase2/](evidence/phase2/).
+
+| Symptom (development run) | Change | Rejected |
+|---|---|---|
+| "Cairo" planned for Cairo, Illinois. Nominatim ranked Illinois first (importance 0.495), with Cairo, Egypt (a city, 0.752) third | Pick the most important city or town among the candidates, and still list namesakes | Plain highest importance, which moves Leh, India to a Hungarian "Léh" (0.538) |
+| The relaxed option left out a requested date (Cairo) | One entry per date in code. A missing date becomes a free day, which the checker allows or rejects | — |
+| Failed checks were returned as they were | **One repair round:** violations go back to the model once, and the repair is used only if it is no worse. Rishikesh went from 2 violations to 1; Goa's worse repair (1 to 2) was rejected | — |
+| Reykjavik and Springfield: every place outdoors, rain on every day | **Rain plan:** search indoor categories instead, and say so | Breaking the rain rule |
+| The model's *ideal day(s)* broke rules even after repair: Rishikesh left out a place; Goa had two stops 15.4 km apart | Build *ideal day(s)* in code by exact search (at most 8 places): fewest left out, then fewest days, then the driest dates | More prompt rules |
+| Rishikesh's relaxed option put a park 19–24 km from the others on a shared day, twice | If the model's relaxed option still breaks a rule after the repair, build it in code too (an even spread, every rule kept), keeping the model's reasons for each stop | — |
+| One morning all 3 Overpass servers refused connections, and 7 of 22 runs failed despite the retries | **Saved places:** every successful search is saved per location and category. Live is always tried first; a saved copy under 7 days old is used only if every server fails, and the output says so. This rescued Bangalore, Rishikesh, Leh and Varanasi in the next run during the same outage | Using saved places first. No age limit |
+| Prompt said "3 to 5 stops", and nothing enforced it | At most 5 stops, enforced by the check | A hard minimum of 3 |
+| Heavy queries on busy servers | The query declares `[maxsize:64MB]`, and a partial "runtime error" result is retried | A 4th server (it timed out). Photon (0 places near Hampi) |
+
 ## Found, not fixed
 
-- **Cairo: the relaxed option returned one day for a 2-day trip** ([run_20261202-234514-3ed3a1.jsonl](evidence/batch2/run_20261202-234514-3ed3a1.jsonl)). With 1 usable place, the model put it on one date and omitted the other; the checker caught it (`dates ['2026-12-03'] != requested [...]`), so the run ended `violations`, not a false pass. A likely fix is to build the relaxed option's days in code and only ask the model for the order.
-- **Ambiguity is flagged, not resolved.** "Cairo" still plans for Illinois by default; the traveller has to add the country.
+- **A search that has never succeeded cannot be rescued by saved places.** In the final batch, [P2: e.g. Springfield] found its parks live, but rain was forecast, and the second, indoor search hit the outage. Indoor places for it were never saved, so the run ended `failed` with the reason, not an invented plan. A likely fix: check the forecast first (under 1 s) and include indoor categories in the first search when every day is rainy, so only one search is needed.
+- **Saved places expire after 7 days.** After that, the agent depends on Overpass being up again.

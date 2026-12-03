@@ -46,9 +46,9 @@ class GeminiClient:
         self.api_key = api_key or os.environ.get("GEMINI_API_KEY")
         if not self.api_key:
             raise LLMError("GEMINI_API_KEY is not set. Put it in a .env file (see .env.example).")
-        # Phase 1 used gemini-2.5-flash. Its free tier allows only 20 requests a
-        # day (2 per run), which ran out at run 16 of batch 1, so Phase 2 runs
-        # on gemini-3.5-flash-lite. Token counts are not comparable across phases.
+        # Both phases and all evidence batches use gemini-3.5-flash-lite.
+        # (gemini-2.5-flash's free tier allows only 20 requests a day, 2 per run,
+        # too few for a 22-input batch.)
         self.model = model or os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
         self.temperature = temperature
 

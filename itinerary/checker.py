@@ -2,7 +2,8 @@
 
 Outcome: every stop is a real OpenStreetMap place we retrieved, outdoor stops
 only fall on days with rain chance below RAIN_LIMIT, each day's stops are at
-most MAX_KM apart, no place repeats, and there is one entry per requested date.
+most MAX_KM apart, no place repeats, no day has more than MAX_STOPS_PER_DAY
+stops, and there is one entry per requested date.
 
 Phase 2: when data is sparse the agent offers two options, and both are
 checked: "relaxed" with check(..., allow_empty_days=...) and "compact"
@@ -14,10 +15,13 @@ from .tools import distance_km
 
 RAIN_LIMIT = 40  # percent
 MAX_KM = 15.0
+# The prompts ask for at most this many stops a day; the check enforces it.
+MAX_STOPS_PER_DAY = 5
 
 
 def check(days, places_by_id, weather_by_date, expected_dates,
-          rain_limit=RAIN_LIMIT, max_km=MAX_KM, allow_empty_days=False):
+          rain_limit=RAIN_LIMIT, max_km=MAX_KM, allow_empty_days=False,
+          max_stops=MAX_STOPS_PER_DAY):
     violations = []
 
     got_dates = [d.get("date") for d in days]
@@ -30,6 +34,8 @@ def check(days, places_by_id, weather_by_date, expected_dates,
         stops = day.get("stops") or []
         if not stops and not allow_empty_days:
             violations.append(f"{date}: no stops")
+        if len(stops) > max_stops:
+            violations.append(f"{date}: {len(stops)} stops (more than {max_stops})")
         coords = []
         for stop in stops:
             pid = stop.get("place_id")

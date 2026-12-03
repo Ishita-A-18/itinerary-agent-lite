@@ -3,6 +3,7 @@
     python show_log.py logs/run_XXXX.jsonl       # one run
     python show_log.py --latest                  # most recent run
     python show_log.py --latest --full           # include prompts and full outputs
+    python show_log.py logs/run_XXXX.jsonl --output   # what the traveller saw, as main.py printed it
 """
 import argparse
 import sys
@@ -22,6 +23,7 @@ def main():
     p.add_argument("path", nargs="?")
     p.add_argument("--latest", action="store_true")
     p.add_argument("--full", action="store_true")
+    p.add_argument("--output", action="store_true", help="reprint the traveller's output, no network")
     args = p.parse_args()
 
     path = args.path
@@ -31,6 +33,13 @@ def main():
             raise SystemExit("no logs yet")
         path = logs[-1]
     n = 100_000 if args.full else 300
+
+    if args.output:
+        from main import print_result
+        with open(path, encoding="utf-8") as f:
+            final = [json.loads(l) for l in f if '"final_output"' in l][-1]
+        print_result(final["output"])
+        return
 
     print(f"Log: {path}\n")
     with open(path, encoding="utf-8") as f:

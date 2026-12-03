@@ -6,7 +6,7 @@
 Runs are sequential on purpose: Nominatim allows 1 request/second and Overpass
 allows only a couple of concurrent queries per client. Parallel runs would
 mostly produce 429/502 errors. The Gemini free tier also caps requests per day
-(20 for gemini-2.5-flash; each run makes 2), so the batch stops as soon as the
+(each run makes 2 requests), so the batch stops as soon as the
 model reports that daily quota is used up.
 """
 import argparse
@@ -40,7 +40,7 @@ def main():
     os.makedirs("results", exist_ok=True)
     out_path = f"results/batch_{datetime.now():%Y%m%d-%H%M%S}.csv"
     fields = ["n", "city", "days", "interests", "start", "status", "location",
-              "n_violations", "violations", "tokens", "seconds", "log_path"]
+              "n_violations", "violations", "places", "tokens", "seconds", "log_path"]
 
     with open(out_path, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=fields)
@@ -51,13 +51,17 @@ def main():
                   end=" ", flush=True)
             r = run(case["city"], case["days"], case["interests"], start, llm)
             c = r["cost"]
-            print(f"{r['status']}  {c['total_ms'] / 1000:.1f}s  {c['tokens_total']} tok")
+            src = r.get("places_source")
+            places = f"saved {src['fetched'][:10]}" if src else ("live" if r["status"] in ("ok", "violations") else "")
+            print(f"{r['status']}  {c['total_ms'] / 1000:.1f}s  {c['tokens_total']} tok"
+                  + (f"  (places: {places})" if src else ""))
             writer.writerow({
                 "n": n, "city": case["city"], "days": case["days"],
                 "interests": "|".join(case["interests"]), "start": start,
                 "status": r["status"], "location": r.get("location", ""),
                 "n_violations": len(r.get("violations", [])),
                 "violations": " || ".join(r.get("violations", [])) or r.get("error", "") or r.get("reason", ""),
+                "places": places,
                 "tokens": c["tokens_total"], "seconds": round(c["total_ms"] / 1000, 1),
                 "log_path": r["log_path"],
             })

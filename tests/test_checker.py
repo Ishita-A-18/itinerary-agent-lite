@@ -70,3 +70,15 @@ def test_empty_day_allowed_only_when_asked():
     days = [day("2026-12-02", "node/2"), day("2026-12-03")]
     assert any("no stops" in x for x in check(days, PLACES, DRY, BOTH))
     assert check(days, PLACES, DRY, BOTH, allow_empty_days=True) == []
+
+
+
+def test_more_than_five_stops_a_day_is_flagged():
+    many = [{"id": f"node/{i}", "name": f"P{i}", "category": "museum", "outdoor": False,
+             "lat": 26.9 + i / 1000, "lon": 75.8} for i in range(6)]
+    by_id = {p["id"]: p for p in many}
+    days = [{"date": "2030-01-01", "stops": [{"place_id": p["id"]} for p in many]}]
+    v = check(days, by_id, {"2030-01-01": {"rain_prob": 0}}, ["2030-01-01"])
+    assert any("6 stops (more than 5)" in x for x in v)
+    assert not check([{"date": "2030-01-01", "stops": days[0]["stops"][:5]}], by_id,
+                     {"2030-01-01": {"rain_prob": 0}}, ["2030-01-01"])

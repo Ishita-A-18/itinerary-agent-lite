@@ -108,8 +108,20 @@ def get_weather(lat, lon, start_date, end_date):
     ]
 
 
+# Overpass admits a query according to the memory it declares (512 MiB by
+# default). Our results are small (at most 25 places per category), so we
+# declare 64 MiB: a busy server is more likely to accept it. Tested on Paris
+# with 5 categories (the densest input): 125 places, no runtime error.
+OVERPASS_MAXSIZE = 64 * 1024 * 1024
+
+
+class OverpassRuntimeError(RuntimeError):
+    """Overpass answered 200 but stopped early (e.g. out of memory or time):
+    the result may be partial, so it is treated like a busy server."""
+
+
 def build_overpass_query(lat, lon, categories, radius_m, per_category):
-    parts = ["[out:json][timeout:90];"]
+    parts = [f"[out:json][timeout:90][maxsize:{OVERPASS_MAXSIZE}];"]
     for cat in categories:
         union = "".join(
             f'nwr{f}["name"](around:{radius_m},{lat},{lon});' for f in CATEGORIES[cat]["filters"]
@@ -137,7 +149,7 @@ RETRYABLE_STATUS = {429, 502, 503, 504}
 
 def is_retryable(exc):
     """Server busy or unreachable: worth trying again. A 400 (bad query) is not."""
-    if isinstance(exc, (requests.ConnectionError, requests.Timeout)):
+    if isinstance(exc, (requests.ConnectionError, requests.Timeout, OverpassRuntimeError)):
         return True
     if isinstance(exc, requests.HTTPError) and exc.response is not None:
         return exc.response.status_code in RETRYABLE_STATUS
@@ -149,8 +161,11 @@ def find_places(lat, lon, categories, endpoint=OVERPASS_ENDPOINTS[0],
     query = build_overpass_query(lat, lon, categories, radius_m, per_category)
     resp = _session.post(endpoint, data={"data": query}, timeout=timeout)
     resp.raise_for_status()
+    data = resp.json()
+    if "runtime error" in (data.get("remark") or ""):
+        raise OverpassRuntimeError(data["remark"][:200])
     places = []
-    for el in resp.json().get("elements", []):
+    for el in data.get("elements", []):
         tags = el.get("tags", {})
         cat = classify(tags, categories)
         if cat is None or not tags.get("name"):

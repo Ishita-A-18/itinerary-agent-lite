@@ -16,7 +16,7 @@ import uuid
 from datetime import datetime, timezone
 
 # Phase 1 cut fields at 6,000 chars; batch 1 showed that truncated find_places
-# output in 5 of 8 successful runs, so a reader could not verify that every
+# output in 6 of 7 successful runs, so a reader could not verify that every
 # itinerary stop was retrieved. Now only absurdly large fields are cut;
 # show_log.py still prints short previews for people.
 MAX_FIELD_CHARS = 500_000
