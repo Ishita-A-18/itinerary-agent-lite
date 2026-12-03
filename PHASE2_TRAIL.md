@@ -6,7 +6,9 @@ Every batch ran the 22 inputs in `tests/inputs.jsonl` on `gemini-3.5-flash-lite`
 |---|---|---|---|---|---|---|
 | **Phase 1** | tag `phase1` | [evidence/batch1/](evidence/batch1/) ([CSV](evidence/batch1/batch_20261202-225905.csv)) | 7 | 2 | 0 | 13 |
 | First Phase 2 test run | retry + sparse mode | [evidence/batch2/](evidence/batch2/) ([CSV](evidence/batch2/batch_20261202-225947.csv)) | 16 | 1 | 5 | 0 |
-| **Phase 2, final** | this commit | [evidence/phase2/](evidence/phase2/) | [P2] | [P2] | [P2] | [P2] |
+| **Phase 2, final** | this commit | [evidence/phase2/](evidence/phase2/) ([CSV](evidence/phase2/batch_20261203-113549.csv)) | 20 | 0 | 2 | 0 |
+
+Of the 20 ok runs, 14 used live places (12 only because the second server answered after the main one failed) and 6 used saved places while every server was down. The 2 failures, Springfield and Reykjavik, found only outdoor places with rain forecast; the indoor search hit the outage, and no indoor places had ever been saved for them, so they ended `failed` with the reason rather than an invented plan.
 
 The sections below were written from the first Phase 2 test run. [Development runs: what they revealed](#development-runs-what-they-revealed) covers the later changes, which came from the development runs in [evidence/dev/](evidence/dev/).
 
@@ -93,7 +95,7 @@ CHECK passed=False   dates [] != requested ['2026-12-03']
 
 **Rejected.** A second model call for the second option: it doubles quota use.
 
-**Tests:** two checked options for sparse data; the compact option must use every place; the relaxed option still obeys the rain rule; enough places keeps the normal single plan.
+**Tests:** two checked options for sparse data; the code-built ideal day(s) uses every place, splits places more than 15 km apart and picks the fewest, driest days; a relaxed option that breaks the rain or 15 km rule is caught and rebuilt in code; enough places keeps the normal single plan.
 
 ## Other changes in Phase 2
 
@@ -121,5 +123,5 @@ Each change below came from a development run in [evidence/dev/](evidence/dev/).
 
 ## Found, not fixed
 
-- **A search that has never succeeded cannot be rescued by saved places.** In the final batch, [P2: e.g. Springfield] found its parks live, but rain was forecast, and the second, indoor search hit the outage. Indoor places for it were never saved, so the run ended `failed` with the reason, not an invented plan. A likely fix: check the forecast first (under 1 s) and include indoor categories in the first search when every day is rainy, so only one search is needed.
+- **A search that has never succeeded cannot be rescued by saved places.** In the final batch, Springfield ([log](evidence/phase2/run_20261203-114932-e8b4e1.jsonl)) and Reykjavik ([log](evidence/phase2/run_20261203-123353-2db260.jsonl)) found their outdoor places live, but rain was forecast, and the second, indoor search hit the outage. Indoor places for it were never saved, so the run ended `failed` with the reason, not an invented plan. A likely fix: check the forecast first (under 1 s) and include indoor categories in the first search when every day is rainy, so only one search is needed.
 - **Saved places expire after 7 days.** After that, the agent depends on Overpass being up again.

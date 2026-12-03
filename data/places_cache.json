@@ -1160,7 +1160,7 @@
  },
  "12.98,77.59": {
   "food": {
-   "fetched": "2026-12-03T05:53:13+00:00",
+   "fetched": "2026-12-03T06:41:15+00:00",
    "places": [
     {
      "category": "food",
@@ -1391,7 +1391,7 @@
    "source": "maps.mail.ru"
   },
   "park": {
-   "fetched": "2026-12-03T05:53:13+00:00",
+   "fetched": "2026-12-03T06:41:15+00:00",
    "places": [
     {
      "category": "park",
@@ -3756,7 +3756,7 @@
  },
  "24.58,73.69": {
   "attraction": {
-   "fetched": "2026-12-03T04:13:50+00:00",
+   "fetched": "2026-12-03T07:24:21+00:00",
    "places": [
     {
      "category": "attraction",
@@ -3903,10 +3903,10 @@
      "outdoor": true
     }
    ],
-   "source": "maps.mail.ru"
+   "source": "overpass-api.de"
   },
   "history": {
-   "fetched": "2026-12-03T04:13:50+00:00",
+   "fetched": "2026-12-03T07:24:21+00:00",
    "places": [
     {
      "category": "history",
@@ -4035,10 +4035,10 @@
      "outdoor": true
     }
    ],
-   "source": "maps.mail.ru"
+   "source": "overpass-api.de"
   },
   "nature": {
-   "fetched": "2026-12-03T04:13:50+00:00",
+   "fetched": "2026-12-03T07:24:21+00:00",
    "places": [
     {
      "category": "nature",
@@ -4050,7 +4050,7 @@
      "outdoor": true
     }
    ],
-   "source": "maps.mail.ru"
+   "source": "overpass-api.de"
   },
   "viewpoint": {
    "fetched": "2026-12-02T18:15:08.670+00:00",
@@ -4473,7 +4473,7 @@
  },
  "25.34,83.01": {
   "attraction": {
-   "fetched": "2026-12-03T01:38:22.842+00:00",
+   "fetched": "2026-12-03T07:14:42+00:00",
    "places": [
     {
      "category": "attraction",
@@ -4699,21 +4699,12 @@
      "name": "Harishchandra Ghat",
      "notable": false,
      "outdoor": true
-    },
-    {
-     "category": "attraction",
-     "id": "way/27139078",
-     "lat": 25.26971,
-     "lon": 83.02455,
-     "name": "Ramnagar Fort",
-     "notable": true,
-     "outdoor": true
     }
    ],
    "source": "maps.mail.ru"
   },
   "history": {
-   "fetched": "2026-12-03T01:38:22.842+00:00",
+   "fetched": "2026-12-03T07:14:42+00:00",
    "places": [
     {
      "category": "history",
@@ -4780,6 +4771,15 @@
     },
     {
      "category": "history",
+     "id": "way/27139078",
+     "lat": 25.26971,
+     "lon": 83.02455,
+     "name": "Ramnagar Fort",
+     "notable": true,
+     "outdoor": true
+    },
+    {
+     "category": "history",
      "id": "way/103168320",
      "lat": 25.38112,
      "lon": 83.02342,
@@ -4809,7 +4809,7 @@
    "source": "maps.mail.ru"
   },
   "religious": {
-   "fetched": "2026-12-03T01:38:22.842+00:00",
+   "fetched": "2026-12-03T07:14:42+00:00",
    "places": [
     {
      "category": "religious",
@@ -4940,7 +4940,7 @@
    "source": "overpass (server not logged in Phase 1)"
   },
   "nature": {
-   "fetched": "2026-12-03T04:11:14+00:00",
+   "fetched": "2026-12-03T07:22:22+00:00",
    "places": [
     {
      "category": "nature",
@@ -4955,7 +4955,7 @@
    "source": "maps.mail.ru"
   },
   "park": {
-   "fetched": "2026-12-03T04:11:14+00:00",
+   "fetched": "2026-12-03T07:22:22+00:00",
    "places": [
     {
      "category": "park",
@@ -5006,7 +5006,7 @@
    "source": "maps.mail.ru"
   },
   "viewpoint": {
-   "fetched": "2026-12-03T04:11:14+00:00",
+   "fetched": "2026-12-03T07:22:22+00:00",
    "places": [
     {
      "category": "viewpoint",
@@ -7321,7 +7321,7 @@
    "source": "maps.mail.ru"
   },
   "attraction": {
-   "fetched": "2026-12-03T04:45:49+00:00",
+   "fetched": "2026-12-03T07:25:54+00:00",
    "places": [
     {
      "category": "attraction",
@@ -7520,30 +7520,12 @@
      "name": "El Azhar Mosque",
      "notable": true,
      "outdoor": true
-    },
-    {
-     "category": "attraction",
-     "id": "way/24749059",
-     "lat": 30.04573,
-     "lon": 31.26268,
-     "name": "El Azhar Mosque",
-     "notable": true,
-     "outdoor": true
-    },
-    {
-     "category": "attraction",
-     "id": "way/197960952",
-     "lat": 30.00626,
-     "lon": 31.23066,
-     "name": "Cavern Church, and The Martyrs Sergius and Bacchus",
-     "notable": true,
-     "outdoor": true
     }
    ],
-   "source": "maps.mail.ru"
+   "source": "overpass-api.de"
   },
   "history": {
-   "fetched": "2026-12-03T04:45:49+00:00",
+   "fetched": "2026-12-03T07:25:54+00:00",
    "places": [
     {
      "category": "history",
@@ -7798,10 +7780,10 @@
      "outdoor": true
     }
    ],
-   "source": "maps.mail.ru"
+   "source": "overpass-api.de"
   },
   "museum": {
-   "fetched": "2026-12-03T04:45:49+00:00",
+   "fetched": "2026-12-03T07:25:54+00:00",
    "places": [
     {
      "category": "museum",
@@ -8029,7 +8011,7 @@
      "outdoor": false
     }
    ],
-   "source": "maps.mail.ru"
+   "source": "overpass-api.de"
   },
   "religious": {
    "fetched": "2026-12-03T04:45:49+00:00",
@@ -8347,8 +8329,149 @@
   }
  },
  "34.16,77.58": {
+  "history": {
+   "fetched": "2026-12-03T06:55:25+00:00",
+   "places": [
+    {
+     "category": "history",
+     "id": "node/1705643189",
+     "lat": 34.15256,
+     "lon": 77.57624,
+     "name": "Prayer Wheel",
+     "notable": false,
+     "outdoor": true
+    },
+    {
+     "category": "history",
+     "id": "node/2575456620",
+     "lat": 34.1571,
+     "lon": 77.58467,
+     "name": "Prayer Wheel",
+     "notable": false,
+     "outdoor": true
+    },
+    {
+     "category": "history",
+     "id": "node/2575456623",
+     "lat": 34.15846,
+     "lon": 77.58543,
+     "name": "Prayer Wheel",
+     "notable": false,
+     "outdoor": true
+    },
+    {
+     "category": "history",
+     "id": "node/3712469453",
+     "lat": 34.14613,
+     "lon": 77.56838,
+     "name": "Prayer wheel",
+     "notable": false,
+     "outdoor": true
+    },
+    {
+     "category": "history",
+     "id": "node/3712469457",
+     "lat": 34.15914,
+     "lon": 77.56764,
+     "name": "آئی بیکس چوک",
+     "notable": false,
+     "outdoor": true
+    },
+    {
+     "category": "history",
+     "id": "node/3713488395",
+     "lat": 34.18822,
+     "lon": 77.5896,
+     "name": "Prayer wheel",
+     "notable": false,
+     "outdoor": true
+    },
+    {
+     "category": "history",
+     "id": "node/3713488527",
+     "lat": 34.14549,
+     "lon": 77.56688,
+     "name": "Prayer wheels",
+     "notable": false,
+     "outdoor": true
+    },
+    {
+     "category": "history",
+     "id": "node/5013728227",
+     "lat": 34.16135,
+     "lon": 77.58598,
+     "name": "Gompa and prayer wheel",
+     "notable": false,
+     "outdoor": true
+    },
+    {
+     "category": "history",
+     "id": "node/5013790121",
+     "lat": 34.1606,
+     "lon": 77.58628,
+     "name": "Gompas and prayer wheels",
+     "notable": false,
+     "outdoor": true
+    },
+    {
+     "category": "history",
+     "id": "node/5022305121",
+     "lat": 34.09465,
+     "lon": 77.60287,
+     "name": "5 Gompas",
+     "notable": false,
+     "outdoor": true
+    },
+    {
+     "category": "history",
+     "id": "node/6946049086",
+     "lat": 34.15169,
+     "lon": 77.57494,
+     "name": "14 Corps",
+     "notable": false,
+     "outdoor": true
+    },
+    {
+     "category": "history",
+     "id": "node/9371054851",
+     "lat": 34.15841,
+     "lon": 77.56974,
+     "name": "Zorawar Fort",
+     "notable": false,
+     "outdoor": true
+    },
+    {
+     "category": "history",
+     "id": "node/13985482620",
+     "lat": 34.15196,
+     "lon": 77.57614,
+     "name": "King Singay Namgyal Chowk",
+     "notable": false,
+     "outdoor": true
+    },
+    {
+     "category": "history",
+     "id": "way/167572743",
+     "lat": 34.16593,
+     "lon": 77.5862,
+     "name": "Leh Palace",
+     "notable": true,
+     "outdoor": true
+    },
+    {
+     "category": "history",
+     "id": "way/168001905",
+     "lat": 34.16742,
+     "lon": 77.59035,
+     "name": "Tsemo Castle",
+     "notable": true,
+     "outdoor": true
+    }
+   ],
+   "source": "maps.mail.ru"
+  },
   "religious": {
-   "fetched": "2026-12-03T01:21:46.149+00:00",
+   "fetched": "2026-12-03T06:55:25+00:00",
    "places": [
     {
      "category": "religious",
@@ -8372,7 +8495,7 @@
    "source": "maps.mail.ru"
   },
   "viewpoint": {
-   "fetched": "2026-12-03T01:21:46.149+00:00",
+   "fetched": "2026-12-03T06:55:25+00:00",
    "places": [
     {
      "category": "viewpoint",
@@ -9342,7 +9465,7 @@
  },
  "35.68,139.76": {
   "food": {
-   "fetched": "2026-12-03T05:56:03+00:00",
+   "fetched": "2026-12-03T06:44:11+00:00",
    "places": [
     {
      "category": "food",
@@ -9573,7 +9696,7 @@
    "source": "maps.mail.ru"
   },
   "history": {
-   "fetched": "2026-12-02T17:53:28.439+00:00",
+   "fetched": "2026-12-03T06:44:11+00:00",
    "places": [
     {
      "category": "history",
@@ -9801,10 +9924,10 @@
      "outdoor": true
     }
    ],
-   "source": "overpass-api.de"
+   "source": "maps.mail.ru"
   },
   "museum": {
-   "fetched": "2026-12-03T05:56:03+00:00",
+   "fetched": "2026-12-03T06:44:11+00:00",
    "places": [
     {
      "category": "museum",
@@ -10035,7 +10158,7 @@
    "source": "maps.mail.ru"
   },
   "religious": {
-   "fetched": "2026-12-03T05:56:03+00:00",
+   "fetched": "2026-12-03T06:44:11+00:00",
    "places": [
     {
      "category": "religious",
@@ -10626,7 +10749,7 @@
  },
  "40.71,-74.01": {
   "art": {
-   "fetched": "2026-12-03T03:51:31+00:00",
+   "fetched": "2026-12-03T07:03:46+00:00",
    "places": [
     {
      "category": "art",
@@ -10857,7 +10980,7 @@
    "source": "maps.mail.ru"
   },
   "food": {
-   "fetched": "2026-12-03T03:51:31+00:00",
+   "fetched": "2026-12-03T07:03:46+00:00",
    "places": [
     {
      "category": "food",
@@ -11088,7 +11211,7 @@
    "source": "maps.mail.ru"
   },
   "park": {
-   "fetched": "2026-12-03T03:51:31+00:00",
+   "fetched": "2026-12-03T07:03:46+00:00",
    "places": [
     {
      "category": "park",
@@ -12249,7 +12372,7 @@
  },
  "51.51,-0.13": {
   "history": {
-   "fetched": "2026-12-03T05:58:26+00:00",
+   "fetched": "2026-12-03T06:47:16+00:00",
    "places": [
     {
      "category": "history",
@@ -12480,7 +12603,7 @@
    "source": "maps.mail.ru"
   },
   "museum": {
-   "fetched": "2026-12-03T05:58:26+00:00",
+   "fetched": "2026-12-03T06:47:16+00:00",
    "places": [
     {
      "category": "museum",
@@ -12711,7 +12834,7 @@
    "source": "maps.mail.ru"
   },
   "nature": {
-   "fetched": "2026-12-03T03:34:58+00:00",
+   "fetched": "2026-12-03T06:47:16+00:00",
    "places": [
     {
      "category": "nature",
@@ -12942,7 +13065,7 @@
    "source": "maps.mail.ru"
   },
   "park": {
-   "fetched": "2026-12-03T05:58:26+00:00",
+   "fetched": "2026-12-03T06:47:16+00:00",
    "places": [
     {
      "category": "park",
@@ -13175,7 +13298,7 @@
  },
  "64.15,-21.94": {
   "nature": {
-   "fetched": "2026-12-03T03:54:32+00:00",
+   "fetched": "2026-12-03T07:06:39+00:00",
    "places": [
     {
      "category": "nature",
@@ -13406,7 +13529,7 @@
    "source": "maps.mail.ru"
   },
   "park": {
-   "fetched": "2026-12-03T03:54:32+00:00",
+   "fetched": "2026-12-03T07:06:39+00:00",
    "places": [
     {
      "category": "park",
@@ -13637,7 +13760,7 @@
    "source": "maps.mail.ru"
   },
   "viewpoint": {
-   "fetched": "2026-12-03T03:54:32+00:00",
+   "fetched": "2026-12-03T07:06:39+00:00",
    "places": [
     {
      "category": "viewpoint",

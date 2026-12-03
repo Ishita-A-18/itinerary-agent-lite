@@ -5,7 +5,9 @@
 > | | ok | rule violations | failed (clean) | crashed |
 > |---|---|---|---|---|
 > | Phase 1, [evidence/batch1/](evidence/batch1/) | 7 | 2 | 0 | **13** |
-> | Phase 2, [evidence/phase2/](evidence/phase2/) | [P2] | [P2] | [P2] | **[P2]** |
+> | Phase 2, [evidence/phase2/](evidence/phase2/) ([CSV](evidence/phase2/batch_20261203-113549.csv)) | 20 | 0 | 2 | **0** |
+>
+> Of the 20 ok runs, 14 used live places (12 only because the second server answered after the main one failed) and 6 used saved places while every server was down. The 2 failures, Springfield and Reykjavik, found only outdoor places with rain forecast; the indoor search hit the outage, and no indoor places had ever been saved for them, so they ended `failed` with the reason rather than an invented plan.
 >
 > Phase 2 was built and tested in steps. Its development runs are in [evidence/batch2/](evidence/batch2/) and [evidence/dev/](evidence/dev/).
 >
